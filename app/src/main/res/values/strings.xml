@@ -1,5 +1,5 @@
 <resources>
-<string name="app_name">OutlineVPNtv</string>
+<string name="app_name">OutBox VPN</string>
 <string-array name="reserved_bypass_subnets" translatable="false">
     <item>1.0.0.0/8</item>
     <item>2.0.0.0/7</item>
@@ -157,15 +157,14 @@
     <string name="elapsed_time">Connection time</string>
     <string name="invalid_decoded_info_format">Invalid switch format</string>
     <string name="version">Version %1$s</string>
-    <string name="edit_server_info">Server Info</string>
+    <string name="edit_server_info">Add server</string>
     <string name="server_name">Server Name</string>
-    <string name="outline_key">Outline Key</string>
+    <string name="outline_key">Key</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="clear">Clear</string>
     <string name="paste_from_clipboard">Paste from clipboard</string>
     <string name="clipboard_empty">Clipboard is empty</string>
-    <string name="vpn_name">Outline VPN</string>
     <string name="vpn_connected">VPN Connected</string>
     <string name="stop_vpn">Stop</string>
     <string name="default_server_name">Server #1</string>
@@ -195,6 +194,7 @@
     <string name="select_applications">Select applications</string>
     <string name="search_apps">Search for applications</string>
     <string name="saved_vpn_keys">Saved VPN Keys</string>
+    <string name="delete">Delete</string>
     <string name="add_new_key">Add new Key</string>
     <string name="internal_storage">Internal storage</string>
     <string name="external_memory">External memory</string>
@@ -203,6 +203,10 @@
     <string name="there_are_nofiles">There are no files or folders in:</string>
     <string name="you_must_grant_permission">To use this feature, you must grant permission.</string>
     <string name="community">App Community</string>
+    <string name="donate">Support the author</string>
+    <string name="donation_message">Your support helps me keep improving the app 🙏</string>
+    <string name="donation_qr">Donation QR code</string>
+    <string name="close">Close</string>
     <string name="go_to_group">Go to group</string>
     <string name="instructions">Instructions</string>
     <string name="help_text">
@@ -215,8 +219,6 @@
     1. Go to the "Server Information" section.\n
     2. Choose one of the available options to insert the key.\n\n
     Supported file formats for key upload: .txt, .json, .xml\n\n
-    Changing DNS\n\n
-    When changing DNS in the settings, you can remove ads; however, this does not work on all DNS servers.\n\n
     Adding Applications for VPN Operation:\n\n
     You can select the applications in which the VPN will operate.
     </string>
@@ -228,6 +230,9 @@
     <string name="Generate_new_qr_code">Generate a new QR code</string>
     <string name="scan_the_qr_code_from_your">Scan the QR code from your phone (must be on the same Wi-Fi/LAN network)</string>
     <string name="qr_code_generation">QR code generation</string>
+    <string name="qr_key_actions">Add a key with a QR code</string>
+    <string name="create_qr_code">Create QR code</string>
+    <string name="scan_qr_code">Scan QR code</string>
     <string name="error_ip_not_found">Failed to obtain the device IP address</string>
     <string name="error_port_unavailable">Failed to occupy the port</string>
     <string name="error_port_in_use">The port is busy, try again…</string>
@@ -239,4 +244,13 @@
     <string name="pair_key_sent_msg">Key sent. You can return to TV.</string>
     <string name="pair_error_prefix">Error:</string>
     <string name="pair_not_found">Not found</string>
+    <string name="auto_server">Auto</string>
+    <string name="auto_server_subtitle">Best by ping</string>
+    <string name="switch_server_title">Server selection</string>
+    <string name="no_saved_keys">No saved keys</string>
+    <string name="tv_show_qr">TV (show QR)</string>
+    <string name="mobile_scan_qr">Mobile (scan QR)</string>
+    <string name="device_mode">Device mode</string>
+    <string name="auto">Auto</string>
+    <string name="ad_overlay_message">If you want to get rid of ads — support the author, it really helps the project grow 🙏</string>
 </resources>

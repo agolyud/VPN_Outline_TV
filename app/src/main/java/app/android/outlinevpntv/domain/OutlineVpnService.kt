@@ -8,10 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.graphics.BitmapFactory
 import android.net.VpnService
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import app.android.outlinevpntv.MainActivity
 import app.android.outlinevpntv.R
 import app.android.outlinevpntv.data.broadcast.BroadcastVpnServiceAction
@@ -19,7 +21,10 @@ import app.android.outlinevpntv.data.model.ShadowSocksInfo
 import app.android.outlinevpntv.data.preferences.PreferencesManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import shadowsocks.Client
 import shadowsocks.Config
@@ -63,11 +68,11 @@ class OutlineVpnService : VpnService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private lateinit var vpnTunnel: VpnTunnel
+    private var connectionStartTime: Long = 0L
+    private var notificationTickerJob: Job? = null
 
     override fun onCreate() {
-
         preferencesManager = PreferencesManager(applicationContext)
-
         Log.i(TAG, "onCreate: ")
         registerNotificationChannel()
         vpnTunnel = VpnTunnel(this, preferencesManager)
@@ -153,7 +158,9 @@ class OutlineVpnService : VpnService() {
             vpnTunnel.connectTunnel(client, remoteUdpForwardingEnabled)
             isRunning = true
             Log.i(TAG, "startVpn: VPN tunnel established successfully")
+            connectionStartTime = System.currentTimeMillis()
             startForegroundWithNotification()
+            startNotificationTicker()
         } catch (e: Exception) {
             Log.e(TAG, "startVpn: Failed to connect the tunnel", e)
             isRunning = false
@@ -163,12 +170,42 @@ class OutlineVpnService : VpnService() {
     }
 
     private fun stopVpn() {
+        notificationTickerJob?.cancel()
+        notificationTickerJob = null
         stopVpnTunnel()
         stopForeground()
         stopSelf()
         isRunning = false
 
         sendBroadcast(Intent(BroadcastVpnServiceAction.STOPPED))
+    }
+
+    private fun startNotificationTicker() {
+        notificationTickerJob?.cancel()
+        notificationTickerJob = scope.launch {
+            while (isActive && isRunning) {
+                delay(1000)
+                if (!isRunning) break
+                try {
+                    NotificationManagerCompat.from(this@OutlineVpnService)
+                        .notify(NOTIFICATION_SERVICE_ID, createNotification())
+                } catch (e: SecurityException) {
+                    Log.w(TAG, "startNotificationTicker: missing notification permission")
+                }
+            }
+        }
+    }
+
+    private fun formatElapsedTime(startMillis: Long): String {
+        val totalSeconds = ((System.currentTimeMillis() - startMillis) / 1000).coerceAtLeast(0)
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val seconds = totalSeconds % 60
+        return if (hours > 0) {
+            String.format("%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format("%02d:%02d", minutes, seconds)
+        }
     }
 
     private fun checkServerConnectivity(client: Client): ErrorCode {
@@ -222,10 +259,14 @@ class OutlineVpnService : VpnService() {
     private fun createNotification(): Notification {
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.logo)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             .setSilent(true)
             .setColor(NOTIFICATION_COLOR)
-            .setContentTitle(getString(R.string.vpn_name))
-            .setContentText(getString(R.string.vpn_connected))
+            .setContentText(
+                getString(R.string.vpn_connected) + " · " + formatElapsedTime(connectionStartTime)
+            )
+            .setShowWhen(false)
+            .setOngoing(true)
             .addAction(0, getString(R.string.stop_vpn),
                 PendingIntent.getService(
                     this,
@@ -290,6 +331,4 @@ class OutlineVpnService : VpnService() {
     fun getApplicationName(): String {
         return getString(R.string.app_name)
     }
-
-
 }

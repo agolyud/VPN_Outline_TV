@@ -14,7 +14,6 @@
 
 package app.android.outlinevpntv.domain;
 
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -50,7 +49,6 @@ public class VpnTunnel {
     // OpenDNS, Cloudflare, and Quad9 DNS resolvers' IP addresses.
     private static final String[] DNS_RESOLVER_IP_ADDRESSES = {
             "208.67.222.222", "8.8.8.8", "199.85.126.20", "185.228.168.168", "208.67.220.220", "1.1.1.1", "9.9.9.9"};
-    //private static final String PRIVATE_LAN_BYPASS_SUBNETS_ID = "reserved_bypass_subnets";
 
     private final OutlineVpnService vpnService;
     private String dnsResolverAddress;
@@ -108,7 +106,6 @@ public class VpnTunnel {
                     }
                 }
             } else {
-                // Если приложения не выбраны, применяем VPN ко всем приложениям, кроме самого VPN приложения
                 try {
                     builder.addDisallowedApplication(vpnService.getPackageName());
                 } catch (PackageManager.NameNotFoundException e) {
@@ -156,7 +153,7 @@ public class VpnTunnel {
      * Connects a tunnel between a Shadowsocks proxy server and the VPN TUN interface.
      *
      * @param client       provides access to the Shadowsocks proxy.
-     * @param isUdpEnabled conveys the result of UDP probing.  TODO: Roll this into `client`.
+     * @param isUdpEnabled conveys the result of UDP probing.
      * @throws IllegalArgumentException if |socksServerAddress| is null.
      * @throws IllegalStateException    if the VPN has not been established, or the tunnel is already
      *                                  connected.
@@ -246,4 +243,3 @@ public class VpnTunnel {
         }
     }
 }
-

@@ -1,0 +1,7 @@
+The Android Xray bridge incorporates the following upstream code.
+
+libXray v1.261109.0 (MIT)
+Source: https://github.com/XTLS/libXray/tree/v1.261109.0
+
+Xray-core commit 676eaf66f8f0 (MPL-2.0)
+Source: https://github.com/XTLS/Xray-core/tree/676eaf66f8f0

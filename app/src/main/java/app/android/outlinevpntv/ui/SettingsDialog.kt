@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.SystemSecurityUpdateWarning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -30,12 +29,20 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
@@ -44,10 +51,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.android.outlinevpntv.R
+import app.android.outlinevpntv.data.model.UiMode
+import app.android.outlinevpntv.data.preferences.AppPreferences
 import app.android.outlinevpntv.data.preferences.PreferencesManager
-import androidx.compose.runtime.*
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import app.android.outlinevpntv.viewmodel.AutoConnectViewModel
 import app.android.outlinevpntv.viewmodel.ThemeViewModel
 
@@ -62,6 +68,7 @@ fun SettingsDialog(
     var selectedDns by remember {
         mutableStateOf(preferencesManager.getSelectedDns() ?: "8.8.8.8")
     }
+    var selectedUiMode by remember { mutableStateOf(AppPreferences.getUiMode()) }
 
     val isAutoConnectionEnabled by autoConnectViewModel.isAutoConnectEnabled.collectAsState()
     val selectedTheme by themeViewModel.isDarkTheme.collectAsState()
@@ -104,7 +111,6 @@ fun SettingsDialog(
         )
     }
 
-
     AlertDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = { onDismiss() },
@@ -116,6 +122,34 @@ fun SettingsDialog(
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                SettingsDialogSectionTitle(text = stringResource(R.string.device_mode))
+                Column(Modifier.selectableGroup()) {
+                    SettingsDialogThemeChooserRow(
+                        text = stringResource(R.string.auto),
+                        selected = selectedUiMode == UiMode.AUTO,
+                        onClick = {
+                            AppPreferences.setUiMode(UiMode.AUTO)
+                            selectedUiMode = UiMode.AUTO
+                        }
+                    )
+                    SettingsDialogThemeChooserRow(
+                        text = stringResource(R.string.tv_show_qr),
+                        selected = selectedUiMode == UiMode.TELEVISION,
+                        onClick = {
+                            AppPreferences.setUiMode(UiMode.TELEVISION)
+                            selectedUiMode = UiMode.TELEVISION
+                        }
+                    )
+                    SettingsDialogThemeChooserRow(
+                        text = stringResource(R.string.mobile_scan_qr),
+                        selected = selectedUiMode == UiMode.MOBILE,
+                        onClick = {
+                            AppPreferences.setUiMode(UiMode.MOBILE)
+                            selectedUiMode = UiMode.MOBILE
+                        }
+                    )
+                }
+
                 SettingsDialogSectionTitle(text = "Server DNS")
                 Column(Modifier.selectableGroup()) {
                     SettingsDialogThemeChooserRow(
@@ -185,7 +219,7 @@ fun SettingsDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                SettingsDialogSectionTitle(text = stringResource(id = R.string.theme),)
+                SettingsDialogSectionTitle(text = stringResource(id = R.string.theme))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -215,7 +249,7 @@ fun SettingsDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                SettingsDialogSectionTitle(text = stringResource(id = R.string.system),)
+                SettingsDialogSectionTitle(text = stringResource(id = R.string.system))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -253,14 +287,12 @@ fun SettingsDialog(
                     style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray),
                 )
                 Column {
-
                     Button(
                         onClick = { isAppSelectionDialogOpen = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text( stringResource(id = R.string.add_an_application))
+                        Text(stringResource(id = R.string.add_an_application))
                     }
-
 
                     SettingsDialogThemeChooserRow(
                         text = stringResource(id = R.string.all_applications),
@@ -282,6 +314,7 @@ fun SettingsDialog(
                         } catch (e: Exception) {
                             packageName
                         }
+
                         SettingsDialogThemeChooserRow(
                             text = appName,
                             selected = true,
@@ -293,6 +326,7 @@ fun SettingsDialog(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
+
                 LinksPanel()
             }
         },
@@ -311,8 +345,6 @@ fun SettingsDialog(
         }
     )
 }
-
-
 
 @Composable
 fun LinksPanel() {
@@ -350,7 +382,8 @@ fun LinksPanel() {
                                     Uri.parse("https://t.me/vpntv_group")
                                 )
                                 context.startActivity(intent)
-                            } catch (_: ActivityNotFoundException) {}
+                            } catch (_: ActivityNotFoundException) {
+                            }
                         }
                     )
                 }
@@ -401,7 +434,8 @@ fun LinksPanel() {
                                 Uri.parse(context.getString(R.string.github_link))
                             )
                             context.startActivity(intent)
-                        } catch (_: ActivityNotFoundException) {}
+                        } catch (_: ActivityNotFoundException) {
+                        }
                     }
                     .padding(8.dp)
             ) {
@@ -430,7 +464,6 @@ fun LinksPanel() {
         }
     }
 }
-
 
 @Composable
 fun SettingsDialogSectionTitle(text: String) {
@@ -486,7 +519,7 @@ private fun PreviewCustomSettingsDialog() {
     SettingsDialog(
         onDismiss = {},
         preferencesManager = preferencesManager,
-        onDnsSelected = { dns ->},
+        onDnsSelected = { _ -> },
         themeViewModel = ThemeViewModel(preferencesManager),
         autoConnectViewModel = AutoConnectViewModel(preferencesManager)
     )

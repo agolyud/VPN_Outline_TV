@@ -32,7 +32,7 @@ interface RemoteJSONFetch {
                 throw Exception("Failed to fetch: ${connection.responseCode}")
             }
 
-            if (connection.contentType != "application/json") {
+            if (connection.contentType?.startsWith("application/json") != true) {
                 throw Exception("Invalid content type: ${connection.responseCode} ${connection.contentType}")
             }
 

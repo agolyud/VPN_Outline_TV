@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OutlineVPNtv</string>
+    <string name="app_name">OutBox VPN</string>
     <string-array name="reserved_bypass_subnets" translatable="false">
         <item>1.0.0.0/8</item>
         <item>2.0.0.0/7</item>
@@ -157,15 +157,14 @@
     <string name="elapsed_time">Время подключения</string>
     <string name="invalid_decoded_info_format">Недействительный формат переключателя</string>
     <string name="version">Версия %1$s</string>
-    <string name="edit_server_info">Информация о сервере</string>
+    <string name="edit_server_info">Добавить сервер</string>
     <string name="server_name">Имя Сервера</string>
-    <string name="outline_key">Outline Ключ</string>
+    <string name="outline_key">Ключ</string>
     <string name="save">Сохранить</string>
     <string name="clear">Очистить</string>
     <string name="cancel">Отменить</string>
     <string name="paste_from_clipboard">Вставить из буфера обмена</string>
     <string name="clipboard_empty">Буфер обмена пустой</string>
-    <string name="vpn_name">Outline VPN</string>
     <string name="vpn_connected">VPN Подключен</string>
     <string name="stop_vpn">Остановить</string>
     <string name="default_server_name">Сервер #1</string>
@@ -195,6 +194,7 @@
     <string name="select_applications">Выберите приложения</string>
     <string name="search_apps">Поиск приложений</string>
     <string name="saved_vpn_keys">Сохраненные VPN ключи</string>
+    <string name="delete">Удалить</string>
     <string name="add_new_key">Добавить новый ключ</string>
     <string name="internal_storage">Внутренний накопитель</string>
     <string name="external_memory">Внешняя память</string>
@@ -203,6 +203,10 @@
     <string name="there_are_nofiles">Нет файлов или папок в:</string>
     <string name="you_must_grant_permission">Для использования этой функции необходимо предоставить разрешение.</string>
     <string name="community">Сообщество приложения</string>
+    <string name="donate">Поддержать автора</string>
+    <string name="donation_message">Ваша поддержка очень помогает развивать проект 🙏</string>
+    <string name="donation_qr">QR-код для доната</string>
+    <string name="close">Закрыть</string>
     <string name="go_to_group">Перейти в группу</string>
     <string name="instructions">Инструкция</string>
     <string name="help_text">
@@ -212,11 +216,9 @@
     2. Загрузить из файла.\n\n
     3. Загрузить c QR-code.\n\n
     Для этого выполните следующие шаги:\n
-    1. Перейдите в раздел «Информация о сервере».\n
+    1. Перейдите в раздел «Добавить новый ключ».\n
     2. Выберите один из доступных пунктов для вставки ключа.\n\n
     Поддерживаемые форматы файлов для загрузки ключа: .txt, .json, .xml\n\n
-    Изменение DNS\n\n
-    При изменении DNS в настройках вы можете убрать рекламу, однако это работает не на всех DNS-серверах.\n\n
     Добавление приложений для работы VPN:\n\n
     Вы можете выбрать приложения, в которых будет работать VPN
     </string>
@@ -228,6 +230,9 @@
     <string name="Generate_new_qr_code">Сгенерировать новый QR</string>
     <string name="scan_the_qr_code_from_your">Сканируйте QR с телефона (должно быть в той же Wi-Fi/LAN сети)</string>
     <string name="qr_code_generation">Генерация QR</string>
+    <string name="qr_key_actions">Добавить ключ через QR-код</string>
+    <string name="create_qr_code">Создать QR-код</string>
+    <string name="scan_qr_code">Сканировать QR-код</string>
     <string name="error_ip_not_found">Не удалось получить IP адрес устройства</string>
     <string name="error_port_unavailable">Не удалось занять порт</string>
     <string name="error_port_in_use">Порт занят, пробуем ещё раз…</string>
@@ -239,4 +244,13 @@
     <string name="pair_key_sent_msg">Ключ отправлен. Можно вернуться к ТВ.</string>
     <string name="pair_error_prefix">Ошибка:</string>
     <string name="pair_not_found">Not found</string>
+    <string name="auto_server">Авто</string>
+    <string name="auto_server_subtitle">Лучший по пингу</string>
+    <string name="switch_server_title">Выбор сервера</string>
+    <string name="no_saved_keys">Нет сохранённых ключей</string>
+    <string name="tv_show_qr">Телевизор (показывать QR)</string>
+    <string name="mobile_scan_qr">Мобильный (сканировать QR)</string>
+    <string name="device_mode">Режим устройства</string>
+    <string name="auto">Авто</string>
+    <string name="ad_overlay_message">Если хотите избавиться от рекламы — поддержите автора, это очень помогает в развитии проекта 🙏</string>
 </resources>
