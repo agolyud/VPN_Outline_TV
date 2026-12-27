@@ -78,28 +78,6 @@ fun SettingsDialog(
     val context = LocalContext.current
     val packageManager = context.packageManager
 
-    /* Ads are disabled. Keep the Boosty settings available for reactivation.
-    var boostyEmail by remember { mutableStateOf("") }
-    var subscriptionStatus by remember {
-        mutableStateOf(
-            if (preferencesManager.getSubscriptionToken() != null) SubscriptionStatus.Active
-            else SubscriptionStatus.Idle
-        )
-    }
-
-    val scope = rememberCoroutineScope()
-
-    val emailTextFieldFocusRequester = remember { FocusRequester() }
-    val checkButtonFocusRequester = remember { FocusRequester() }
-
-    val emailFocusManager = LocalFocusManager.current
-    val emailKeyboardController = LocalSoftwareKeyboardController.current
-    val emailView = LocalView.current
-    val emailContext = LocalContext.current
-
-    var isBoostyEmailEditing by remember { mutableStateOf(false) }
-    */
-
     LaunchedEffect(Unit) {
         if (preferencesManager.getSelectedDns().isNullOrEmpty()) {
             preferencesManager.saveSelectedDns("8.8.8.8")
@@ -118,29 +96,6 @@ fun SettingsDialog(
             selectedApps.addAll(savedApps)
         }
     }
-
-    /*
-    LaunchedEffect(isBoostyEmailEditing, subscriptionStatus) {
-        if (isBoostyEmailEditing && subscriptionStatus != SubscriptionStatus.Loading) {
-            emailTextFieldFocusRequester.requestFocus()
-            emailKeyboardController?.show()
-        }
-    }
-
-    fun hideEmailKeyboard() {
-        emailKeyboardController?.hide()
-        val imm = emailContext.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(emailView.windowToken, 0)
-    }
-
-    fun finishBoostyEmailEditing() {
-        hideEmailKeyboard()
-        emailFocusManager.clearFocus(force = true)
-        emailView.clearFocus()
-        isBoostyEmailEditing = false
-        checkButtonFocusRequester.requestFocus()
-    }
-    */
 
     if (isAppSelectionDialogOpen) {
         AppSelectionDialog(
@@ -372,168 +327,6 @@ fun SettingsDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                /*
-                SettingsDialogSectionTitle(text = stringResource(R.string.disable_ads))
-
-                if (subscriptionStatus == SubscriptionStatus.Active) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            tint = Color(0xFF4CAF50),
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.subscription_is_active),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF4CAF50)
-                        )
-                    }
-
-                    TextButton(
-                        onClick = {
-                            preferencesManager.clearSubscriptionToken()
-                            boostyEmail = ""
-                            subscriptionStatus = SubscriptionStatus.Idle
-                            isBoostyEmailEditing = false
-                        }
-                    ) {
-                        Text(stringResource(R.string.unlink_a_subscription), color = Color.Gray)
-                    }
-                } else {
-                    Text(
-                        text = stringResource(R.string.support_the_author),
-                        style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    if (isBoostyEmailEditing) {
-                        OutlinedTextField(
-                            value = boostyEmail,
-                            onValueChange = {
-                                boostyEmail = it
-                                if (subscriptionStatus != SubscriptionStatus.Idle) {
-                                    subscriptionStatus = SubscriptionStatus.Idle
-                                }
-                            },
-                            label = { Text(stringResource(R.string.email_from_boosty)) },
-                            singleLine = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(emailTextFieldFocusRequester),
-                            enabled = subscriptionStatus != SubscriptionStatus.Loading,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Email,
-                                capitalization = KeyboardCapitalization.None,
-                                autoCorrect = false,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    finishBoostyEmailEditing()
-                                }
-                            )
-                        )
-                    } else {
-                        BoostyEmailInactiveField(
-                            text = boostyEmail,
-                            placeholder = stringResource(R.string.email_from_boosty),
-                            enabled = subscriptionStatus != SubscriptionStatus.Loading,
-                            onClick = {
-                                isBoostyEmailEditing = true
-                                if (subscriptionStatus != SubscriptionStatus.Idle) {
-                                    subscriptionStatus = SubscriptionStatus.Idle
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    when (subscriptionStatus) {
-                        SubscriptionStatus.Loading -> {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(vertical = 4.dp)
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    stringResource(R.string.subscription_checking),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-
-                        SubscriptionStatus.Inactive -> {
-                            Text(
-                                text = stringResource(R.string.subscription_email_not_found),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-
-                        is SubscriptionStatus.Err -> {
-                            Text(
-                                text = stringResource(R.string.subscription_error_prefix, (subscriptionStatus as SubscriptionStatus.Err).message),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-
-                        else -> {}
-                    }
-
-                    Button(
-                        onClick = {
-                            val email = boostyEmail.trim()
-                            if (email.isBlank() || !email.contains("@")) {
-                                subscriptionStatus = SubscriptionStatus.Err(context.getString(R.string.subscription_invalid_email))
-                                return@Button
-                            }
-
-                            subscriptionStatus = SubscriptionStatus.Loading
-                            hideEmailKeyboard()
-                            isBoostyEmailEditing = false
-
-                            scope.launch {
-                                when (val result = BoostySubscriptionChecker.checkEmail(email)) {
-                                    is BoostySubscriptionChecker.CheckResult.Active -> {
-                                        preferencesManager.saveSubscriptionToken(result.token)
-                                        subscriptionStatus = SubscriptionStatus.Active
-                                    }
-
-                                    is BoostySubscriptionChecker.CheckResult.Inactive -> {
-                                        subscriptionStatus = SubscriptionStatus.Inactive
-                                    }
-
-                                    is BoostySubscriptionChecker.CheckResult.Error -> {
-                                        subscriptionStatus = SubscriptionStatus.Err(result.message)
-                                    }
-                                }
-                            }
-                        },
-                        enabled = subscriptionStatus != SubscriptionStatus.Loading,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(checkButtonFocusRequester)
-                    ) {
-                        Text(stringResource(R.string.subscription_check_button))
-                    }
-                }
-                */
-
                 LinksPanel()
             }
         },
@@ -552,55 +345,6 @@ fun SettingsDialog(
         }
     )
 }
-
-/*
-@Composable
-private fun BoostyEmailInactiveField(
-    text: String,
-    placeholder: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .border(
-                width = 2.dp,
-                color = when {
-                    !enabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                    isFocused -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.outline
-                },
-                shape = MaterialTheme.shapes.small
-            )
-            .clickable(
-                enabled = enabled,
-                interactionSource = interactionSource,
-                indication = ripple(bounded = true),
-                onClick = onClick
-            )
-            .focusable(
-                enabled = enabled,
-                interactionSource = interactionSource
-            )
-            .padding(horizontal = 16.dp, vertical = 18.dp)
-    ) {
-        Text(
-            text = if (text.isBlank()) placeholder else text,
-            color = when {
-                !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                text.isBlank() -> MaterialTheme.colorScheme.onSurfaceVariant
-                else -> MaterialTheme.colorScheme.onSurface
-            },
-            style = MaterialTheme.typography.bodyLarge
-        )
-    }
-}
-*/
 
 @Composable
 fun LinksPanel() {
@@ -755,16 +499,6 @@ fun SettingsDialogThemeChooserRow(
         Text(text)
     }
 }
-
-/*
-sealed class SubscriptionStatus {
-    object Idle : SubscriptionStatus()
-    object Loading : SubscriptionStatus()
-    object Active : SubscriptionStatus()
-    object Inactive : SubscriptionStatus()
-    data class Err(val message: String) : SubscriptionStatus()
-}
-*/
 
 @Composable
 fun NiaTextButton(

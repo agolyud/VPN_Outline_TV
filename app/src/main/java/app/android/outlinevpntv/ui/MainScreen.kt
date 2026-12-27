@@ -247,6 +247,7 @@ fun MainScreen(
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
+                        DonationButton()
                         IconButton(onClick = { isSettingsDialogOpen = true }) {
                             Icon(
                                 imageVector = Icons.Filled.Settings,

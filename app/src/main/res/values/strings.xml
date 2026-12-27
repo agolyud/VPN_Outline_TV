@@ -203,6 +203,10 @@
     <string name="there_are_nofiles">There are no files or folders in:</string>
     <string name="you_must_grant_permission">To use this feature, you must grant permission.</string>
     <string name="community">App Community</string>
+    <string name="donate">Support the author</string>
+    <string name="donation_message">Your support helps me keep improving the app 🙏</string>
+    <string name="donation_qr">Donation QR code</string>
+    <string name="close">Close</string>
     <string name="go_to_group">Go to group</string>
     <string name="instructions">Instructions</string>
     <string name="help_text">
@@ -248,16 +252,5 @@
     <string name="mobile_scan_qr">Mobile (scan QR)</string>
     <string name="device_mode">Device mode</string>
     <string name="auto">Auto</string>
-    <string name="disable_ads">Disable ads</string>
-    <string name="subscription_is_active">Subscription is active. Advertising is disabled.</string>
-    <string name="unlink_a_subscription">Unlink a subscription</string>
-    <string name="support_the_author">Support the author on Boosty and enter your account email to disable ads.</string>
-    <string name="email_from_boosty">Email from Boosty</string>
-    <string name="subscription_checking">Checking subscription…</string>
-    <string name="subscription_email_not_found">Email not found among Boosty subscribers.</string>
-    <string name="subscription_error_prefix">Error: %1$s</string>
-    <string name="subscription_invalid_email">Enter a valid e-mail</string>
-    <string name="subscription_check_button">Check subscription</string>
     <string name="ad_overlay_message">If you want to get rid of ads — support the author, it really helps the project grow 🙏</string>
-    <string name="ad_overlay_visit_site">Visit website</string>
 </resources>

@@ -203,6 +203,10 @@
     <string name="there_are_nofiles">Нет файлов или папок в:</string>
     <string name="you_must_grant_permission">Для использования этой функции необходимо предоставить разрешение.</string>
     <string name="community">Сообщество приложения</string>
+    <string name="donate">Поддержать автора</string>
+    <string name="donation_message">Ваша поддержка очень помогает развивать проект 🙏</string>
+    <string name="donation_qr">QR-код для доната</string>
+    <string name="close">Закрыть</string>
     <string name="go_to_group">Перейти в группу</string>
     <string name="instructions">Инструкция</string>
     <string name="help_text">
@@ -248,16 +252,5 @@
     <string name="mobile_scan_qr">Мобильный (сканировать QR)</string>
     <string name="device_mode">Режим устройства</string>
     <string name="auto">Авто</string>
-    <string name="disable_ads">Отключить рекламу</string>
-    <string name="subscription_is_active">Подписка активна. Реклама отключена.</string>
-    <string name="unlink_a_subscription">Отвязать подписку</string>
-    <string name="support_the_author">Поддержите автора на Boosty и введите e-mail от своего аккаунта для отключения рекламы.</string>
-    <string name="email_from_boosty">E-mail от Boosty</string>
-    <string name="subscription_checking">Проверяем подписку…</string>
-    <string name="subscription_email_not_found">Email не найден среди подписчиков Boosty.</string>
-    <string name="subscription_error_prefix">Ошибка: %1$s</string>
-    <string name="subscription_invalid_email">Введите корректный e-mail</string>
-    <string name="subscription_check_button">Проверить подписку</string>
     <string name="ad_overlay_message">Если хотите избавиться от рекламы — поддержите автора, это очень помогает в развитии проекта 🙏</string>
-    <string name="ad_overlay_visit_site">Перейти на сайт</string>
 </resources>
