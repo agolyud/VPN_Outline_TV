@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -13,15 +14,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,12 +28,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,6 +53,8 @@ import app.android.outlinevpntv.R
 import app.android.outlinevpntv.data.preferences.PreferencesManager
 import app.android.outlinevpntv.data.remote.ParseUrlOutline
 import app.android.outlinevpntv.viewmodel.ServerDialogViewModel
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 
 @Composable
 fun ServerDialog(
@@ -65,14 +73,17 @@ fun ServerDialog(
     var isLoading by remember { mutableStateOf(false) }
     var isKeyError by remember { mutableStateOf(false) }
     var showFileManagerDialog by remember { mutableStateOf(false) }
+    var showQrActions by remember { mutableStateOf(false) }
     var showQrPair by remember { mutableStateOf(false) }
+
+    val keyFieldFocusRequester = remember { FocusRequester() }
+    val clearButtonFocusRequester = remember { FocusRequester() }
+    val saveButtonFocusRequester = remember { FocusRequester() }
 
     val context = LocalContext.current
     val activity = (LocalContext.current as? Activity)
     val clipboardManager: ClipboardManager = LocalClipboardManager.current
     val preferencesManager = remember { PreferencesManager(context) }
-    var savedVpnKeys by remember { mutableStateOf(preferencesManager.getVpnKeys()) }
-    var expanded by remember { mutableStateOf(false) }
 
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -91,6 +102,15 @@ fun ServerDialog(
     fun setServerKey(key: String) {
         serverKey = key
         validateKey(key)
+    }
+
+    val cameraQrLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val scanned = result.contents
+        if (!scanned.isNullOrBlank()) {
+            val parsedName = scanned.substringAfterLast("#", serverName)
+            serverName = parsedName
+            setServerKey(scanned)
+        }
     }
 
     AlertDialog(
@@ -161,11 +181,11 @@ fun ServerDialog(
                         )
                     }
                     IconButton(
-                        onClick = { showQrPair = true }
+                        onClick = { showQrActions = true }
                     ) {
                         Icon(
                             imageVector = Icons.Filled.QrCode,
-                            contentDescription = "Scan via QR"
+                            contentDescription = stringResource(R.string.qr_key_actions)
                         )
                     }
                 }
@@ -173,74 +193,29 @@ fun ServerDialog(
         },
         text = {
             Column {
-                Box {
-                    OutlinedTextField(
-                        value = serverName,
-                        onValueChange = { serverName = it },
-                        label = { Text(stringResource(id = R.string.saved_vpn_keys)) },
-                        singleLine = true,
-                        readOnly = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        trailingIcon = {
-                            IconButton(onClick = { expanded = !expanded }) {
-                                Icon(
-                                    imageVector = Icons.Filled.ArrowDropDown,
-                                    contentDescription = "Dropdown Menu"
-                                )
-                            }
-                        }
-                    )
-
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(id = R.string.add_new_key)) },
-                            onClick = {
-                                expanded = false
-                                serverName = ""
-                                setServerKey("")
-                            }
-                        )
-
-                        savedVpnKeys.forEach { item ->
-                            DropdownMenuItem(
-                                text = { Text(text = item.name) },
-                                trailingIcon = {
-                                    IconButton(onClick = {
-                                        preferencesManager.deleteVpnKey(item.name)
-                                        savedVpnKeys = preferencesManager.getVpnKeys()
-                                        serverName = ""
-                                        setServerKey("")
-                                        expanded = false
-                                    }) {
-                                        Icon(
-                                            imageVector = Icons.Default.Delete,
-                                            contentDescription = "Delete"
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    expanded = false
-                                    serverName = item.name
-                                    setServerKey(item.key)
-                                }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
                 OutlinedTextField(
                     value = serverName,
                     onValueChange = { serverName = it },
                     label = { Text(stringResource(id = R.string.server_name)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(
+                        onNext = { keyFieldFocusRequester.requestFocus() }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onKeyEvent { keyEvent ->
+                            if (keyEvent.type == KeyEventType.KeyDown) {
+                                val keyCode = keyEvent.nativeKeyEvent.keyCode
+                                if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_ENTER
+                                ) {
+                                    keyFieldFocusRequester.requestFocus()
+                                    true
+                                } else false
+                            } else false
+                        }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -264,7 +239,25 @@ fun ServerDialog(
                     },
                     label = { Text(stringResource(id = R.string.outline_key)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { saveButtonFocusRequester.requestFocus() }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(keyFieldFocusRequester)
+                        .onKeyEvent { keyEvent ->
+                            if (keyEvent.type == KeyEventType.KeyDown) {
+                                val keyCode = keyEvent.nativeKeyEvent.keyCode
+                                if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_ENTER
+                                ) {
+                                    saveButtonFocusRequester.requestFocus()
+                                    true
+                                } else false
+                            } else false
+                        }
                 )
 
                 errorMessage?.let {
@@ -288,10 +281,13 @@ fun ServerDialog(
         },
         confirmButton = {
             Row {
-                TextButton(onClick = {
-                    serverName = context.getString(R.string.default_server_name)
-                    serverKey = ""
-                }) {
+                TextButton(
+                    onClick = {
+                        serverName = context.getString(R.string.default_server_name)
+                        serverKey = ""
+                    },
+                    modifier = Modifier.focusRequester(clearButtonFocusRequester)
+                ) {
                     Text(stringResource(id = R.string.clear))
                 }
 
@@ -307,7 +303,6 @@ fun ServerDialog(
                         try {
                             onSave(serverName, serverKey)
                             preferencesManager.addOrUpdateVpnKey(serverName, serverKey)
-                            savedVpnKeys = preferencesManager.getVpnKeys()
                             isLoading = false
                             onDismiss()
                         } catch (e: Exception) {
@@ -315,7 +310,8 @@ fun ServerDialog(
                             isLoading = false
                         }
                     },
-                    enabled = !isLoading && !isKeyError
+                    enabled = !isLoading && !isKeyError,
+                    modifier = Modifier.focusRequester(saveButtonFocusRequester)
                 ) {
                     Text(stringResource(id = R.string.save))
                 }
@@ -336,6 +332,61 @@ fun ServerDialog(
             },
             onDismiss = {
                 showFileManagerDialog = false
+            }
+        )
+    }
+
+    if (showQrActions) {
+        val createQrFocusRequester = remember { FocusRequester() }
+        val canScanQr = remember {
+            runCatching {
+                context.getSystemService(CameraManager::class.java)?.cameraIdList?.isNotEmpty() == true
+            }.getOrDefault(false) ||
+                context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+        }
+        AlertDialog(
+            onDismissRequest = { showQrActions = false },
+            title = { Text(stringResource(R.string.qr_key_actions)) },
+            text = {
+                val windowFocused = LocalWindowInfo.current.isWindowFocused
+                Column {
+                    TextButton(
+                        onClick = {
+                            showQrActions = false
+                            showQrPair = true
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(createQrFocusRequester)
+                    ) {
+                        Text(stringResource(R.string.create_qr_code))
+                    }
+                    TextButton(
+                        onClick = {
+                            showQrActions = false
+                            cameraQrLauncher.launch(
+                                ScanOptions().apply {
+                                    setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                                    setPrompt("")
+                                    setBeepEnabled(false)
+                                    setOrientationLocked(false)
+                                }
+                            )
+                        },
+                        enabled = canScanQr,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.scan_qr_code))
+                    }
+                }
+                LaunchedEffect(windowFocused) {
+                    if (windowFocused) createQrFocusRequester.requestFocus()
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showQrActions = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
         )
     }

@@ -11,6 +11,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +47,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.android.outlinevpntv.R
+import app.android.outlinevpntv.data.model.HiddifyServerUi
 import app.android.outlinevpntv.data.preferences.PreferencesManager
 import app.android.outlinevpntv.utils.versionName
 import app.android.outlinevpntv.viewmodel.AutoConnectViewModel
@@ -67,7 +75,12 @@ import app.android.outlinevpntv.viewmodel.state.VpnServerStateUi
 import kotlinx.coroutines.delay
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+/* Ad overlay disabled.
+private const val ADS_ENABLED = true
+private const val MILLIS_PER_DAY = 24L * 60 * 60 * 1000
+*/
+
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun MainScreen(
     isConnected: Boolean,
@@ -77,11 +90,20 @@ fun MainScreen(
     onDisconnectClick: () -> Unit,
     onSaveServer: (String, String) -> Unit,
     themeViewModel: ThemeViewModel,
-    autoConnectViewModel: AutoConnectViewModel
+    autoConnectViewModel: AutoConnectViewModel,
+    hiddifyServers: List<HiddifyServerUi> = emptyList(),
+    isLoadingHiddifyServers: Boolean = false,
+    selectedHiddifyUrl: String? = null,
+    onSelectHiddifyServer: (String?) -> Unit = {},
+    onDeleteServer: () -> Unit = {},
+    outlinePingMs: Long? = null,
+    autoConnectUrl: String? = null,
+    onAutoConnectHandled: () -> Unit = {},
 ) {
     val errorMessage by remember { mutableStateOf<String?>(null) }
     var elapsedTime by remember { mutableIntStateOf(0) }
     val isEditing by remember { mutableStateOf(false) }
+    var isSwitcherOpen by remember { mutableStateOf(false) }
     var isDialogOpen by remember { mutableStateOf(false) }
     var isSettingsDialogOpen by remember { mutableStateOf(false) }
     var isHelpDialogOpen by remember { mutableStateOf(false) }
@@ -90,10 +112,24 @@ fun MainScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val topAppBarInteractionSource = remember { MutableInteractionSource() }
+    /*
+    var showAdOverlay by remember { mutableStateOf(false) }
+    val preferencesManager = remember { PreferencesManager(context) }
+
+    LaunchedEffect(Unit) {
+        if (ADS_ENABLED && !isAdDisabled) {
+            val today = System.currentTimeMillis() / MILLIS_PER_DAY
+            if (preferencesManager.getLastAdShownEpochDay() != today) {
+                preferencesManager.saveLastAdShownEpochDay(today)
+                showAdOverlay = true
+            }
+        }
+    }
+    */
+
+    var isTopAppBarFocused by remember { mutableStateOf(false) }
     val connectButtonInteractionSource = remember { MutableInteractionSource() }
 
-    val isTopAppBarFocused by topAppBarInteractionSource.collectIsFocusedAsState()
     val isConnectButtonFocused by connectButtonInteractionSource.collectIsFocusedAsState()
 
     LaunchedEffect(Unit) {
@@ -116,6 +152,17 @@ fun MainScreen(
         }
         elapsedTime = 0
     }
+
+    LaunchedEffect(autoConnectUrl) {
+        val url = autoConnectUrl ?: return@LaunchedEffect
+        onAutoConnectHandled()
+        isConnectionLoading = true
+        onConnectClick(url)
+    }
+
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val connectButtonBringIntoViewRequester = remember { BringIntoViewRequester() }
 
     val isDarkTheme by themeViewModel.isDarkTheme.collectAsState()
     val waveColors = if (isDarkTheme) {
@@ -157,6 +204,7 @@ fun MainScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
@@ -165,6 +213,7 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
+                    .onFocusChanged { isTopAppBarFocused = it.hasFocus }
                     .border(
                         width = 3.dp,
                         color = if (isTopAppBarFocused)
@@ -176,7 +225,6 @@ fun MainScreen(
                     .padding(4.dp)
                     .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .focusable(interactionSource = topAppBarInteractionSource)
             ) {
                 TopAppBar(
                     title = {
@@ -217,7 +265,7 @@ fun MainScreen(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = "Logo",
                 modifier = Modifier
-                    .size(130.dp)
+                    .size(160.dp)
                     .padding(top = 10.dp),
                 contentScale = ContentScale.Fit
             )
@@ -229,7 +277,7 @@ fun MainScreen(
                 serverHost = vpnServerState.host,
                 onForwardIconClick = {
                     if (!isConnected && !isConnectionLoading) {
-                        isDialogOpen = true
+                        isSwitcherOpen = true
                     } else {
                         Toast.makeText(
                             context,
@@ -239,6 +287,16 @@ fun MainScreen(
                     }
                 },
             )
+
+            if (isSwitcherOpen) {
+                ServerSwitcherDialog(
+                    currentKey = vpnServerState.url,
+                    onSelect = { server -> onSaveServer(server.name, server.key) },
+                    onEdit = { isDialogOpen = true },
+                    onDismiss = { isSwitcherOpen = false },
+                    onDelete = onDeleteServer,
+                )
+            }
 
             if (isDialogOpen) {
                 ServerDialog(
@@ -268,6 +326,14 @@ fun MainScreen(
                 )
             }
 
+            ServerPingSection(
+                outlinePingMs = outlinePingMs,
+                servers = hiddifyServers,
+                isLoading = isLoadingHiddifyServers,
+                selectedUrl = selectedHiddifyUrl,
+                onSelectServer = onSelectHiddifyServer
+            )
+
             Spacer(modifier = Modifier.height(15.dp))
 
             if (isConnectionLoading) {
@@ -278,6 +344,7 @@ fun MainScreen(
                Box(
                     modifier = Modifier
                         .size(120.dp)
+                        .bringIntoViewRequester(connectButtonBringIntoViewRequester)
                         .border(
                             width = 3.dp,
                             color = if (isConnectButtonFocused)
@@ -303,6 +370,11 @@ fun MainScreen(
                                 }
                             )
                         )
+                        .onFocusChanged { focusState ->
+                            if (focusState.isFocused) {
+                                scope.launch { connectButtonBringIntoViewRequester.bringIntoView() }
+                            }
+                        }
                         .focusable(interactionSource = connectButtonInteractionSource)
                         .clickable(
                             interactionSource = connectButtonInteractionSource,
@@ -363,6 +435,7 @@ fun MainScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black
                 )
+
             }
 
             errorMessage?.let { _message ->
@@ -373,8 +446,18 @@ fun MainScreen(
                 )
             }
         }
+
+        /*
+        if (showAdOverlay) {
+            AdOverlayDialog(
+                onFinished = { showAdOverlay = false }
+            )
+        }
+        */
+
     }
 }
+
 
 @Preview(name = "Default", showBackground = true)
 @Preview(name = "TV", device = Devices.TV_1080p, showBackground = true)

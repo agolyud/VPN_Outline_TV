@@ -1,90 +1,90 @@
-# VPN Out BOX — client for Android, Android TV, and Google TV
+# OutBox VPN
 
-<img src="https://github.com/user-attachments/assets/9e2fc215-89a4-4f47-ae37-eef83532115b" width=30% height=30%>
-<img src="https://github.com/user-attachments/assets/8f504d1c-0aca-4d1a-8df1-c5c85eae2f54" width=30% height=30%>
-<img src="https://github.com/user-attachments/assets/f5c59cdc-86db-4d2d-ab64-a2614f551da3" width=30% height=30%>
-<img src="https://github.com/user-attachments/assets/0f7f1fc6-f8a9-4d88-9423-125726cc3b45" width=30% height=30%>
-<img src="https://github.com/user-attachments/assets/8575cc52-7d1d-43f3-92d1-2206c24462dc" width=30% height=30%>
+**VPN client for Android, Android TV, and Google TV.**
 
+[English](#english) · [Русский](#russian) · [Download APK / Скачать APK](https://github.com/agolyud/Out_Box_VPN/releases)
 
+<p>
+  <img src="https://github.com/user-attachments/assets/4ecca803-0cb2-4b09-a9ac-e60f68244896" width="31%" alt="OutBox VPN screenshot 1">
+  <img src="https://github.com/user-attachments/assets/48b60298-8bab-4d83-a0ee-59c78e98cf2f" width="31%" alt="OutBox VPN screenshot 2">
+  <img src="https://github.com/user-attachments/assets/c49cf558-1ba6-48a2-abbc-9316434d8f57" width="31%" alt="OutBox VPN screenshot 3">
+</p>
 
-**VPN Out BOX** is an open-source VPN application for devices running **Android**, **Android TV**, and **Google TV**.  
-It was originally created as a lightweight version of Outline VPN with a simplified interface, but over time it has significantly expanded its capabilities and now supports a wide range of modern protocols while still remaining easy to use.
+<details>
+<summary>More screenshots / Больше скриншотов</summary>
+<br>
+<img src="https://github.com/user-attachments/assets/0f7f1fc6-f8a9-4d88-9423-125726cc3b45" width="46%" alt="OutBox VPN screenshot 4">
+<img src="https://github.com/user-attachments/assets/8575cc52-7d1d-43f3-92d1-2206c24462dc" width="46%" alt="OutBox VPN screenshot 5">
+</details>
 
-The app makes it easy to connect to your own VPN server, providing reliable traffic encryption and privacy protection.
+## English
 
-## ✨ Features
+OutBox VPN connects to servers from individual access keys and subscriptions. It supports remote navigation on TV and lets you choose which apps use the VPN.
 
-- **Multi-platform support** — works on **Android**, **Android TV**, and **Google TV**
-- **Secure connection** — protects your traffic using modern VPN and proxy protocols
-- **User-friendly interface** — simple and intuitive UI optimized for both smartphones and TVs
-- **Flexible configuration** — manage key VPN settings directly inside the app
-- **Privacy-focused** — the app does not keep user activity logs
-- **Fast and stable connection** — optimized for reliable performance across different device types
-- **Automatic best protocol selection by ping** — the app can automatically determine the fastest connection method
-- **Automatic best key selection by ping** — quickly selects the most responsive key
-- **Manual optimal key selection** — lets you choose the best key yourself based on ping
-- **One-click key switching** — quickly switch between available keys
-- **QR code key transfer** — on **TV**, a QR code is displayed for scanning from a phone; on smartphones, keys can be added directly through the camera
-- **App whitelist** — VPN can be applied only to selected apps
-- **Auto-connect** — the app can automatically connect to VPN when launched
+### Supported protocols
 
-## Supported Protocols
+| Protocol | Direct key | Supported options |
+| --- | --- | --- |
+| Shadowsocks / Outline | `ss://` | Base64 keys, Outline `prefix` |
+| VMess | `vmess://` | Base64 JSON keys, TCP, WebSocket, gRPC, HTTP, optional TLS |
+| VLESS | `vless://` | TCP, WebSocket, gRPC, HTTP, TLS, REALITY, Vision flow |
+| VLESS / XHTTP | `vless://…?type=xhttp` | Xray, direct keys and Xray JSON subscriptions, including REALITY |
+| Trojan | `trojan://` | TLS, TCP, WebSocket, gRPC, HTTP |
+| Hysteria 2 | `hysteria2://`, `hy2://` | QUIC over UDP, password authentication, TLS with SNI |
+| TUIC v5 | `tuic://` | QUIC over UDP, UUID and password, ALPN, configurable congestion control |
 
-| Protocol | Scheme | Support / Features |
-|---|---|---|
-| Shadowsocks / Outline | `ss://` | SIP002, SIP008, AEAD (AES-128/256-GCM, ChaCha20-Poly1305) |
-| Hiddify | Hiddify keys | Hiddify key support |
-| VMess | `vmess://` | WS, gRPC, HTTP/2, Auto Secure, Packet Encoding |
-| VLESS | `vless://` | Reality, Vision, XTLS Flow, uTLS |
-| Trojan | `trojan://` | Trojan-Go compatible, Mux |
-| Hysteria 2 | `hysteria2://` | QUIC, Port Hopping, Congestion Control |
-| TUIC v5 | `tuic://` | 0-RTT, BBR, QUIC transport |
-| WireGuard | `wireguard://` | VPN tunnel, PSK |
-| SSH | `ssh://` | Secure tunnel, Private Key authentication |
-| AnyTLS | `anytls://` | TLS wrapper, traffic obfuscation |
-| Naive | `naive+https://` | Native sing-box support |
-| HTTPS | HTTPS keys | HTTPS key support |
+### Subscription and import formats
 
-__________________________________________________________________________________________________________________________
-Russian Version
+| Format | What OutBox VPN imports |
+| --- | --- |
+| Hiddify-style HTTP(S) subscription | Plain-text or Base64 lists of VMess, VLESS, Trojan, Hysteria 2, and TUIC links |
+| Xray JSON over HTTP(S) | VLESS/XHTTP and Hysteria 2 with TLS from one configuration object or an array of configurations |
+| Dynamic Outline access key | `ssconf://` or HTTP(S) returning an Outline JSON config or a single `ss://` key |
 
-# VPN Out BOX — клиент для Android, Android TV и Google TV
+After the first successful download, the app keeps the latest usable configuration locally. You can reopen the app and use the saved servers when the subscription endpoint is unavailable.
 
-**VPN Out BOX** — это open-source VPN-приложение для устройств на базе **Android**, **Android TV** и **Google TV**.  
-Изначально оно создавалось как облегчённая версия Outline VPN с упрощённым интерфейсом, но со временем значительно расширило свои возможности и теперь поддерживает широкий набор современных протоколов, сохраняя при этом простоту использования.
+### Getting started
 
-Приложение позволяет легко подключаться к собственному VPN-серверу, обеспечивая надёжное шифрование трафика и защиту конфиденциальности.
+1. Download the APK from [Releases](https://github.com/agolyud/Out_Box_VPN/releases) and install it on your device.
+2. Open the key dialog and paste a direct key or subscription URL. You can also import from a file or scan a QR code with a camera.
+3. On TV, use **QR → Create QR code**, scan it with your phone, and send the key from the phone. Both devices must be on the same local network.
+4. Save the key, select a server if the subscription offers several, and choose **Connect**.
 
-## ✨ Особенности
+<a id="russian"></a>
 
-- **Поддержка нескольких платформ** — приложение работает на **Android**, **Android TV** и **Google TV**
-- **Безопасное подключение** — защита трафика с использованием современных VPN- и proxy-протоколов
-- **Удобный интерфейс** — простой и понятный UI, адаптированный как для смартфонов, так и для телевизоров
-- **Гибкая настройка** — управление основными параметрами VPN прямо внутри приложения
-- **Конфиденциальность** — приложение не ведёт журнал активности пользователя
-- **Быстрое и стабильное соединение** — оптимизировано для надёжной работы на разных типах устройств
-- **Автоматический выбор лучшего протокола по пингу** — приложение может самостоятельно определить наиболее быстрый способ подключения
-- **Автоматический выбор лучшего ключа по пингу** — быстрый выбор наиболее отзывчивого ключа
-- **Ручной выбор оптимального ключа** — возможность самостоятельно выбрать лучший ключ на основе пинга
-- **Переключение между ключами в один клик** — быстрая смена доступных ключей
-- **Передача ключей через QR-код** — на **TV** отображается QR-код для сканирования с телефона, а на смартфонах ключ можно добавить через камеру
-- **Белый список приложений** — VPN можно применять только к выбранным приложениям
-- **Автоподключение** — приложение может автоматически подключаться к VPN при запуске
+## Русский
 
-## Поддерживаемые протоколы
+OutBox VPN подключается по отдельным ключам и подпискам на Android, Android TV и Google TV. На телевизоре приложением можно управлять с пульта. В настройках можно выбрать, какие приложения будут использовать VPN.
 
-| Протокол | Схема | Поддержка / особенности |
-|---|---|---|
-| Shadowsocks / Outline | `ss://` | SIP002, SIP008, AEAD (AES-128/256-GCM, ChaCha20-Poly1305) |
-| Hiddify | ключи Hiddify | Поддержка ключей Hiddify |
-| VMess | `vmess://` | WS, gRPC, HTTP/2, Auto Secure, Packet Encoding |
-| VLESS | `vless://` | Reality, Vision, XTLS Flow, uTLS |
-| Trojan | `trojan://` | Совместимость с Trojan-Go, Mux |
-| Hysteria 2 | `hysteria2://` | QUIC, Port Hopping, Congestion Control |
-| TUIC v5 | `tuic://` | 0-RTT, BBR, QUIC transport |
-| WireGuard | `wireguard://` | VPN tunnel, PSK |
-| SSH | `ssh://` | Secure tunnel, Private Key authentication |
-| AnyTLS | `anytls://` | TLS wrapper, traffic obfuscation |
-| Naive | `naive+https://` | Native sing-box support |
-| HTTPS | HTTPS-ключи | Поддержка HTTPS-ключей |
+### Поддерживаемые протоколы
+
+| Протокол | Прямой ключ | Возможности |
+| --- | --- | --- |
+| Shadowsocks / Outline | `ss://` | Ключи Base64, параметр Outline `prefix` |
+| VMess | `vmess://` | JSON-ключи в Base64, TCP, WebSocket, gRPC, HTTP, опциональный TLS |
+| VLESS | `vless://` | TCP, WebSocket, gRPC, HTTP, TLS, REALITY, режим Vision |
+| VLESS / XHTTP | `vless://…?type=xhttp` | Движок Xray, прямые ключи и подписки с JSON Xray, в том числе с REALITY |
+| Trojan | `trojan://` | TLS, TCP, WebSocket, gRPC, HTTP |
+| Hysteria 2 | `hysteria2://`, `hy2://` | QUIC поверх UDP, аутентификация по паролю, TLS с SNI |
+| TUIC v5 | `tuic://` | QUIC поверх UDP, UUID и пароль, ALPN, выбор алгоритма управления перегрузкой |
+
+### Форматы подписок и импорта
+
+| Формат | Что импортирует OutBox VPN |
+| --- | --- |
+| HTTP(S)-подписка в формате Hiddify | Обычный текст или Base64 со списком ссылок VMess, VLESS, Trojan, Hysteria 2 и TUIC |
+| JSON Xray по HTTP(S) | VLESS/XHTTP и Hysteria 2 с TLS из одного JSON-объекта или массива конфигураций |
+| Динамический ключ Outline | `ssconf://` или HTTP(S), возвращающий конфигурацию Outline в JSON или один ключ `ss://` |
+
+После первой успешной загрузки приложение хранит последние полученные конфигурации локально. Если адрес подписки недоступен, после перезапуска можно подключиться к сохранённым серверам.
+
+### Как подключиться
+
+1. Скачайте APK со [страницы релизов](https://github.com/agolyud/Out_Box_VPN/releases) и установите его на устройство.
+2. Откройте окно добавления ключа и вставьте прямой ключ или ссылку на подписку. Ключ также можно загрузить из файла или отсканировать камерой.
+3. На телевизоре выберите **QR → Создать QR-код**, отсканируйте его телефоном и отправьте ключ с телефона. Оба устройства должны быть в одной локальной сети.
+4. Сохраните ключ, выберите сервер, если в подписке их несколько, и нажмите **Подключиться**.
+
+---
+
+[License / Лицензия](LICENSE.md)

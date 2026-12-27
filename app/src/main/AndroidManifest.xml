@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-feature
         android:name="android.software.leanback"
@@ -35,7 +36,7 @@
         tools:targetApi="31">
         <activity
             android:name=".MainActivity"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="fullUser"
             android:exported="true"
             tools:ignore="DiscouragedApi">
             <intent-filter>
@@ -46,9 +47,43 @@
         </activity>
 
         <service
+            android:name=".domain.HiddifyVpnService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn" />
+        </service>
+
+        <service
+            android:name=".domain.XrayVpnService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false"
+            android:process=":xray"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn" />
+        </service>
+
+        <!--
+            OutlineVpnService запускается в отдельном процессе :outline.
+            Это позволяет tun2socks.aar (libgojni.so) и libbox.aar (libbox.so)
+            работать одновременно без конфликта двух Go-рантаймов.
+            Используется только для Shadowsocks с prefix disguise.
+        -->
+        <service
             android:name=".domain.OutlineVpnService"
             android:foregroundServiceType="specialUse"
             android:exported="false"
+            android:process=":outline"
             android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter>
                 <action android:name="android.net.VpnService" />
